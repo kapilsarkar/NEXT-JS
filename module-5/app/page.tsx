@@ -1,12 +1,12 @@
 "use client";
-import { useState, SubmitEvent } from "react";
+import { useState } from "react";
 
 export default function Home() {
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
 
@@ -35,24 +35,20 @@ export default function Home() {
   return (
     <div>
       <h1>Welcome to the Home Page</h1>
-      <p>This is the main landing page of the application.</p>
-      <h2>ROUTE HANDLERS</h2>
-      <div>
-        <h2>Create Todo</h2>
-        <form onSubmit={handleSubmit}>
-          <input
-            type="text"
-            placeholder="Your Todo Title"
-            value={title}
-            required
-            onChange={(e) => setTitle(e.target.value)}
-          />
-          <button type="submit" disabled={loading}>
-            {loading ? "Submitting..." : "Submit"}
-          </button>
-        </form>
-        {message && <p>{message}</p>}
-      </div>
+      <h2>Create Todo</h2>
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          placeholder="Your Todo Title"
+          value={title}
+          required
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        <button type="submit" disabled={loading}>
+          {loading ? "Submitting..." : "Submit"}
+        </button>
+      </form>
+      {message && <p>{message}</p>}
     </div>
   );
 }
