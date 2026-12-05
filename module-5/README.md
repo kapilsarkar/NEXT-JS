@@ -179,3 +179,5 @@ export default function Home() {
 * \[x\] **Reading Request Body:** Always use `await request.json()` to extract JSON data sent from the client.
 * \[x\] **Sending Responses:** Use `Response.json(data, { status: 200 })` (or `NextResponse.json()` if you need advanced features like setting cookies).
 * \[x\] **Caching Note:** In Next.js, `GET` handlers are dynamic (uncached) by default unless configured otherwise, whereas `POST` handlers are always dynamic.
+
+---
