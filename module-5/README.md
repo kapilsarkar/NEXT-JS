@@ -18,6 +18,7 @@ Overall, your folder structure and understanding of `GET` and `POST` Route Handl
   // ...
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
   ```
+
 * **The Issues:**
   1. Type annotations like `: SubmitEvent<HTMLFormElement>` are **TypeScript** syntax. Using them in a `.jsx` (JavaScript) file will cause a syntax error.
   2. In React, form submission events use `FormEvent`, not `SubmitEvent`.
@@ -38,6 +39,7 @@ Overall, your folder structure and understanding of `GET` and `POST` Route Handl
   ```javascript
   return Response.json({ success: true, ... }, { status: 201 });
   ```
+
 * **Error Handling:** In your `GET` and `POST` routes, consider wrapping your logic in `try...catch` blocks in case the external API fails or the client sends invalid JSON.
 
 ---
@@ -181,3 +183,126 @@ export default function Home() {
 * \[x\] **Caching Note:** In Next.js, `GET` handlers are dynamic (uncached) by default unless configured otherwise, whereas `POST` handlers are always dynamic.
 
 ---
+
+## Next.js Route Handlers Revision Guide
+
+## 🔍 Code Review & Bug Fixes (Part 2 Update)
+
+You're doing a great job progressing into dynamic backend concepts like Query Parameters, Headers, and Cookies! Your understanding of `await headers()` and `await cookies()` (which became asynchronous in Next.js 15+) is spot-on.
+
+Here are a few minor bugs and cleanups to fix in your new code:
+
+### 1. Typo in Folder Path Description
+
+* **Your note:** *"created a user folder inside api folder... and inside that hello folder created a route.js"*
+* **Clarification:** Based on your code, you likely meant `app/api/user/route.js` (or `app/api/user/hello/route.js`). Make sure the folder structure matches the exact URL path you intend to visit!
+
+### 2. Unclosed HTML Tag in `Response`
+
+* **Your code:** `return new Response("<h1>Hello World<h1>", ...)`
+* **The Issue:** The closing tag is missing a forward slash (`/`).
+* **Fix:** Change it to `"<h1>Hello World</h1>"`.
+
+### 3. Extra Parentheses in `Response.json`
+
+* **Your code:** `return Response.json((data))`
+* **Fix:** Clean up the double parentheses to `return Response.json(data)`.
+
+### 4. Mixing Cookie Setting Approaches
+
+* **Observation:** You used **both** `cookieStore.set("theme", "dark")` (the modern Next.js helper) **and** `"set-cookie": "username=kapil"` inside the `new Response()` headers.
+* **Best Practice:** While both work, stick to `cookieStore.set()` whenever possible—it is cleaner, safer, and automatically handles formatting options like `httpOnly`, `path`, and `maxAge`.
+
+---
+
+## 📁 Updated Project Folder Structure
+
+```text
+app/
+├── api/
+│   ├── hello/
+│   │   └── route.js      # GET /api/hello?userId=1&completed=true (Query Params)
+│   ├── todo/
+│   │   └── route.js      # POST /api/todo (Request Body)
+│   └── user/
+│       └── route.js      # GET /api/user (Headers, Cookies & HTML Response)
+└── page.jsx              # Frontend UI: /
+```
+
+---
+
+## 🛠️ Core Concepts Learned (Day 2)
+
+### 1. Handling Query Parameters (`app/api/hello/route.js`)
+
+Query parameters are key-value pairs appended to a URL after a `?` (e.g., `?userId=1&completed=true`). You can extract them using the standard Web `URL` API and forward them to external APIs.
+
+```javascript
+export async function GET(request) {
+  // 1. Parse the incoming request URL
+  const url = new URL(request.url);
+  const { searchParams } = url;
+
+  // 2. Prepare the external API URL
+  const apiUrl = new URL("https://jsonplaceholder.typicode.com/todos");
+
+  // 3. Forward all incoming query parameters to the external API
+  searchParams.forEach((value, key) => {
+    apiUrl.searchParams.append(key, value);
+  });
+
+  // 4. Fetch and return the filtered data
+  const res = await fetch(apiUrl);
+  const data = await res.json();
+
+  return Response.json(data);
+}
+```
+
+> 💡 **Pro Tip:** If you use `NextRequest` instead of standard `Request` (`export async function GET(request)` -> `request.nextUrl.searchParams`), Next.js gives you direct access to `searchParams` without needing `new URL(request.url)`.
+
+---
+
+### 2. Headers, Cookies & Custom Responses (`app/api/user/route.js`)
+
+Next.js provides built-in async functions (`headers()` and `cookies()`) from `next/headers` to read incoming request metadata and manage browser cookies.
+
+```javascript
+import { headers, cookies } from "next/headers";
+
+export async function GET(request) {
+  // 1. Reading Request Headers (Async in Next.js 15+)
+  const reqHeaders = await headers();
+  const userAgent = reqHeaders.get("user-agent");
+  console.log("User-Agent:", userAgent);
+
+  // 2. Reading & Setting Cookies via Next.js Cookie Store
+  const cookieStore = await cookies();
+  
+  // Set a cookie
+  cookieStore.set("theme", "dark");
+  
+  // Read a cookie (returns an object: { name: 'theme', value: 'dark' })
+  const theme = cookieStore.get("theme");
+  console.log("Theme Cookie:", theme);
+
+  // 3. Returning raw HTML and manual Set-Cookie headers
+  return new Response("<h1>Hello World</h1>", {
+    headers: {
+      "content-type": "text/html",
+      "set-cookie": "username=kapil; Path=/; HttpOnly",
+    },
+  });
+}
+```
+
+---
+
+## 📝 Revision Checklist (Days 1 & 2)
+
+* \[x\] **HTTP Methods:** Export async functions named `GET`, `POST`, `PUT`, `PATCH`, `DELETE` inside `route.js`.
+* \[x\] **Request Body (`POST`):** Extract JSON payloads using `await request.json()`.
+* \[x\] **Query Params (`GET`):** Parse using `new URL(request.url).searchParams` (or `request.nextUrl.searchParams`).
+* \[x\] **Headers:** Use `const reqHeaders = await headers()` from `"next/headers"` and read with `.get("header-name")`.
+* \[x\] **Cookies:** Use `const cookieStore = await cookies()` from `"next/headers"` to `.get()` and `.set()` cookies cleanly.
+* \[x\] **Custom Responses:** Use `Response.json(data)` for JSON APIs, or `new Response(body, { headers })` when returning HTML, plain text, or custom headers.

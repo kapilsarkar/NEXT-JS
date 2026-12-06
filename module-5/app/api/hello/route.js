@@ -1,10 +1,17 @@
 export async function GET(request) {
-  try {
-    const res = await fetch("https://jsonplaceholder.typicode.com/todos");
-    const data = await res.json();
-    
-    return Response.json({ data }, { status: 200 });
-  } catch (error) {
-    return Response.json({ error: "Failed to fetch data" }, { status: 500 });
-  }
+  const url = new URL(request.url)
+  const {searchParams} = url;
+  
+  const  apiUrl = new URL("https://jsonplaceholder.typicode.com/todos");
+
+  searchParams.forEach((value,key)=>{
+    apiUrl.searchParams.append(key,value)
+  })
+
+  const res = await fetch(apiUrl)
+  const data = await res.json();
+
+  return Response.json((data))
 }
+//Query Parameter
+//http://localhost:3000/api/hello?userId=1&completed=true
