@@ -1,8 +1,9 @@
 # NEXT-JS-NOTES-APP
 
+---
 ![IMG](./public/NOTES-APP.png)
 
-
+---
 ## Notes Mini App — Full-Stack Next.js & MongoDB CRUD Revision Guide
 
 A full-stack CRUD (Create, Read, Update, Delete) Notes application built with **Next.js App Router (Next.js 16)**, **TypeScript/JavaScript**, **MongoDB**, **Mongoose**, and **Tailwind CSS**.
