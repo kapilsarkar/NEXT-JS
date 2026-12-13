@@ -1,6 +1,7 @@
 # NEXT-JS-NOTES-APP
 
 ---
+
 ![IMG](./public/NOTES-APP.png)
 
 ---
